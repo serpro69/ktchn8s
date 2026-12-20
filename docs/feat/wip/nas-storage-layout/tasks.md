@@ -3,6 +3,7 @@
 > Design: [design.md](./design.md)
 > Implementation: [implementation.md](./implementation.md)
 > Status: in-progress
+> Feature base: 3b52959f6b474aea79fad60d7c11f3a18b4416e2
 
 Keep this file to task status and actionable work. The detailed destination
 review, approvals, source identities, command receipts and execution history are
@@ -474,13 +475,54 @@ accepted migration.
 
 ## Task 10: Final verification
 
+- **Kind:** final-verification
 - **Status:** pending
 - **Depends on:** Tasks 1–9, 11–13, and [Task 14](#task-14-storage-provisioning-on-new-and-existing-nas-hosts)
-- [ ] 10.1 Complete the required storage, parity, audit, inventory, network, documentation and live-application checks; retain evidence of actual migration/release acceptance.
-- [ ] 10.2 Finalize public documentation and the private operational record; move the completed feature out of WIP when appropriate.
-- [ ] 10.3 Complete code review of the implementation.
-- [ ] 10.4 Verify conformance with the design and implementation contracts.
-- A prior synthetic or scoped review does not replace final acceptance.
+- **Size:** S
+- **Can run in parallel with:** —
+- **Docs:** [Success criteria](./design.md#success-criteria), [implementation and acceptance checks](./implementation.md)
+
+Before 10.1, complete the [inventory failure regressions](./implementation.md#deferred-follow-ups-explicit)
+in `tests/test_inventory.sh`. Invalid options and decryption failures must return
+nonzero and leave no temporary plaintext.
+
+### Subtasks
+
+- [ ] 10.1 Run `$kk:test` for storage provisioning, NFS, parity, migration audit,
+  inventory and both Helm charts, including required repository and release checks.
+  Record network smoke results separately from Task 5's live NFS and application
+  results. Reuse applicable Molecule and operator evidence, including Tasks 6–8's
+  reconciliation, recovery, joint full sync, full scrub and drive releases.
+  Broaden checks when shared role, export or mount changes affect other consumers
+  or invalidate earlier evidence. Synthetic checks alone cannot establish live acceptance.
+- [ ] 10.2 Run `$kk:document` to reconcile the legend, storage, migration and media
+  guides with the accepted rollout. Check local links and the strict MkDocs build
+  [against baseline](./implementation.md#legend-docs). Finalize the operational
+  record separately in the private evidence archive.
+- [ ] 10.3 Run `$kk:review-code` across the Ansible roles, Python and shell tools,
+  Helm charts and tests using the applicable project conventions. Check repeat
+  applies, error propagation and cleanup after interruption.
+- [ ] 10.4 Run `$kk:review-behavior` for fresh and existing arrays, parity recovery,
+  NFS remounts and the media rollout. Verify retained Ceph configuration, hardlink
+  imports with continued seeding, promotion, rescan and migrated-library playback.
+- [ ] 10.5 Run `$kk:review-security` for disk formatting authorization, inventory
+  plaintext cleanup, audit path containment, firewall and export scope,
+  `root_squash`, UID/GID 1000 writers, read-only Jellyfin media and evidence privacy.
+- [ ] 10.6 Run `$kk:review-spec` against Tasks 1–9 and 11–14 and their shared
+  contracts, including layout and legend, migration through parity release, and
+  export through PV/PVC binding to application mounts. Apply the recorded owner
+  decisions and keep Task 10 in progress during review.
+- [ ] 10.7 Agree on follow-up with the owner and track outstanding nonblocking
+  work in GitHub issues without private evidence.
+- [ ] 10.8 After acceptance, move the feature docs to `docs/feat/done/nas-storage-layout/`
+  and update and verify all affected Markdown links.
+
+### Execution context
+
+- The feature base is the parent of `cb038ca`, the first Task 1 implementation
+  commit. Run the four reviews separately in order on the same complete feature
+  revision, including documentation changes. Record each verdict and any evidence
+  limits here. Earlier scoped reviews do not cover the full feature.
 
 ## Dependency Graph
 
